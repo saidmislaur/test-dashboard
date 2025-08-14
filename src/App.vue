@@ -1,10 +1,6 @@
 <template>
   <div class="dashboard container">
     <div class="dashboard-table">
-      <div v-if="selectedRowIndex !== null" class="chart-container">
-        <h3 class="chart-title">{{ getChartTitle() }}</h3>
-        <canvas ref="chartCanvas" id="period-chart"></canvas>
-      </div>
       <div class="table-header">
         <div class="indicator-column">Показатель</div>
         <div 
@@ -28,6 +24,11 @@
         >
           Этот день недели
         </div>
+      </div>
+
+      <div class="chart-container">
+        <h3 class="chart-title">{{ getChartTitle() }}</h3>
+        <canvas ref="chartCanvas" id="period-chart"></canvas>
       </div>
       
       <div 
@@ -67,7 +68,7 @@ import { Chart, registerables } from 'chart.js'
 Chart.register(...registerables)
 
 const selectedPeriod = ref(null)
-const selectedRowIndex = ref(null)
+const selectedRowIndex = ref(0)
 const chartCanvas = ref(null)
 let chartInstance = null
 
@@ -207,7 +208,7 @@ const selectRow = async (index) => {
     chartInstance = null
   }
   
-  selectedRowIndex.value = selectedRowIndex.value === index ? null : index
+  selectedRowIndex.value = index
   
   if (selectedRowIndex.value !== null) {
     await nextTick()
@@ -346,7 +347,10 @@ const getComparisonValue = (row) => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  selectedRowIndex.value = 0       
+  await nextTick()                  
+  createChart()                  
 })
 </script>
 
@@ -357,9 +361,9 @@ onMounted(() => {
   margin: 0 auto;
 }
 .dashboard {
-  background-color: #f8f9fa;
   padding: 20px;
   min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .dashboard-table {
